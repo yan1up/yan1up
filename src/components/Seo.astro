@@ -17,7 +17,7 @@ const {
   titre,
   description,
   chemin,
-  image = '/og/yan1up.png',
+  image = '/og-default.png?v=2',
   type = 'website',
   publie,
   robots = 'index, follow',
@@ -25,7 +25,9 @@ const {
 } = Astro.props;
 
 const canonique = urlAbsolue(chemin);
-const imageAbsolue = image.startsWith('http') ? image : urlAbsolue(image);
+// urlAbsolue() ajoute un « / » final aux chemins sans extension : on le retire pour un fichier suivi d'un paramètre (?v=…).
+const brute = image.startsWith('http') ? image : urlAbsolue(image);
+const imageAbsolue = brute.replace(/(\.[a-z0-9]+)(\?[^/]*)\/$/i, '$1$2');
 const titreComplet = titre === site.nom || titre.startsWith(site.nom) ? titre : `${titre} · ${site.nom}`;
 ---
 
@@ -43,6 +45,7 @@ const titreComplet = titre === site.nom || titre.startsWith(site.nom) ? titre : 
 <meta property="og:image" content={imageAbsolue} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={titreComplet} />
 <meta name="twitter:description" content={description} />

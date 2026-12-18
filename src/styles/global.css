@@ -584,7 +584,7 @@ a.pastille {
   color: var(--encre);
 }
 
-.pastille[data-categorie="Indés"] {
+.pastille[data-categorie="Indie"] {
   background: #111827;
   border-color: #111827;
   color: #fff;
@@ -595,7 +595,7 @@ a.pastille {
 }
 
 html.dark .pastille[data-categorie="Critiques"],
-html.dark .pastille[data-categorie="Indés"] {
+html.dark .pastille[data-categorie="Indie"] {
   background: #f9fafb;
   border-color: #f9fafb;
   color: #111827;

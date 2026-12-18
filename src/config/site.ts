@@ -15,7 +15,7 @@ export const IDS_CATEGORIES = [
   'Critiques',
   'Impressions',
   'Rétro',
-  'Indés',
+  'Indie',
   'Multiplateforme',
 ] as const;
 
@@ -53,7 +53,7 @@ export const categories: readonly Categorie[] = [
       'Les classiques qui vieillissent bien, et les raisons très concrètes pour lesquelles on y revient.',
   },
   {
-    id: 'Indés',
+    id: 'Indie',
     slug: 'indes',
     description:
       'Les jeux plus petits qui frappent fort, souvent loin des grosses bandes-annonces.',
