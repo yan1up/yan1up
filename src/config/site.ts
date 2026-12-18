@@ -90,9 +90,16 @@ export const site = {
   },
   courriel: 'bonjour@yan1up.ca',
   /**
-   * Une seule ligne pour brancher l’infolettre.
-   * Colle ici l’adresse https du formulaire (Beehiiv, Brevo ou Buttondown).
-   * Laisse les guillemets vides tant que ce n’est pas branché : le site l’explique.
+   * Infolettre — Beehiiv (fournisseur actuel).
+   * Identifiant du formulaire d’inscription Beehiiv (attribut data-beehiiv-form
+   * du code d’intégration <script src="https://subscribe-forms.beehiiv.com/v3/loader.js">).
+   * Tant qu’il est rempli, le vrai formulaire Beehiiv s’affiche sur l’accueil et sur /infolettre/.
+   * Pour changer de fournisseur : vide ce champ et utilise infolettreAction ci-dessous.
+   */
+  beehiivFormId: 'e5f15526-a867-4e1d-9531-ea11c9aca9a9',
+  /**
+   * Autre fournisseur d’infolettre (Brevo, Buttondown…) : adresse https du formulaire,
+   * utilisée seulement si beehiivFormId est vide. Si les deux sont vides, le site l’explique.
    */
   infolettreAction: '',
   annonce: {

@@ -9,6 +9,7 @@ interface Props {
 }
 
 const { page = false } = Astro.props;
+const beehiivFormId = site.beehiivFormId.trim();
 const action = site.infolettreAction;
 const branche = action.startsWith('https://');
 const texte = monetization.infolettre;
@@ -22,31 +23,44 @@ const texte = monetization.infolettre;
         {texte.titre}
       </h2>
       {!page && <p>{texte.texte}</p>}
-      <form
-        class="form-ligne"
-        method="post"
-        action={branche ? action : undefined}
-        data-branche={branche ? 'true' : 'false'}
-      >
-        <label class="visuellement-cache" for="courriel-infolettre">
-          {texte.etiquetteCourriel}
-        </label>
-        <input
-          id="courriel-infolettre"
-          name="email"
-          type="email"
-          required
-          autocomplete="email"
-          placeholder="ton@courriel.ca"
-        />
-        <button class="bouton bouton-principal" type={branche ? 'submit' : 'button'} data-inscription>
-          {texte.etiquetteBouton}
-        </button>
-      </form>
-      <p class="mention" data-message hidden>
-        {texte.messageEnAttente}
-      </p>
-      {!branche && <p class="mention">{texte.mentionPrototype}</p>}
+      {beehiivFormId ? (
+        <div class="beehiiv-boite">
+          <script
+            is:inline
+            async
+            src="https://subscribe-forms.beehiiv.com/v3/loader.js"
+            data-beehiiv-form={beehiivFormId}
+          ></script>
+        </div>
+      ) : (
+        <>
+          <form
+            class="form-ligne"
+            method="post"
+            action={branche ? action : undefined}
+            data-branche={branche ? 'true' : 'false'}
+          >
+            <label class="visuellement-cache" for="courriel-infolettre">
+              {texte.etiquetteCourriel}
+            </label>
+            <input
+              id="courriel-infolettre"
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="ton@courriel.ca"
+            />
+            <button class="bouton bouton-principal" type={branche ? 'submit' : 'button'} data-inscription>
+              {texte.etiquetteBouton}
+            </button>
+          </form>
+          <p class="mention" data-message hidden>
+            {texte.messageEnAttente}
+          </p>
+          {!branche && <p class="mention">{texte.mentionPrototype}</p>}
+        </>
+      )}
       {
         !page && (
           <p class="mention" style="margin-top:0.8rem">
