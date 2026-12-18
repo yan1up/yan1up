@@ -211,6 +211,7 @@ video {
   /* Léger ajustement optique : centre l’étoile sur la hauteur des capitales. */
   transform: translateY(-0.02em);
   overflow: visible;
+  shape-rendering: crispEdges;
 }
 
 .slogan-logo {
