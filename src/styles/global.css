@@ -189,7 +189,7 @@ video {
 
 .logo-mot {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   color: var(--encre);
   font-family: var(--font-titre), sans-serif;
   font-weight: 800;
@@ -206,10 +206,10 @@ video {
   display: block;
   flex: none;
   flex-shrink: 0;
-  align-self: center;
   margin-inline: 0.03em 0.05em;
-  /* Léger ajustement optique : centre l’étoile sur la hauteur des capitales. */
-  transform: translateY(-0.02em);
+  /* Bas des pieds de l’étoile posé sur la ligne de base des lettres Y et N1UP
+     (comme sur la carte de Noël) : seule la pointe du haut dépasse. */
+  transform: none;
   overflow: visible;
   shape-rendering: crispEdges;
 }

@@ -75,7 +75,10 @@ def logo(dessin, image, x, y, taille_police, couleur_texte):
     dessin.text((x, y), "Y", font=f, fill=couleur_texte)
     wy = dessin.textlength("Y", font=f)
     ex = x + wy + esp
-    ey = y + ly + cap / 2 - t_etoile / 2 - taille_police * 0.02
+    # Bas des pieds de l’étoile (tout en bas de l’image 16×16) posé sur la ligne de base
+    # des lettres Y et N1UP, comme sur la carte de Noël : seule la pointe du haut dépasse.
+    baseline = y + haut[3]
+    ey = baseline - t_etoile
     image.alpha_composite(etoile(t_etoile), (int(round(ex)), int(round(ey))))
     nx = ex + t_etoile + esp
     dessin.text((nx, y), "N1UP", font=f, fill=couleur_texte)
