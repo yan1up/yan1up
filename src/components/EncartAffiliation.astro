@@ -1,0 +1,31 @@
+---
+import { monetization } from '../config/monetization';
+
+interface Props {
+  etiquette: string;
+  url: string;
+  marchand: string;
+  affilie?: boolean;
+}
+
+const { etiquette, url, marchand, affilie = false } = Astro.props;
+const sur = url.startsWith('https://');
+---
+
+{
+  monetization.affiliation.actif && sur && (
+    <aside class="affiliation relief">
+      <p class="kicker">{monetization.affiliation.titre}</p>
+      <p style="margin:0.35rem 0 0.8rem">
+        {marchand}
+        {affilie ? '. Le bouton ci-dessous est un lien affilié.' : '.'}
+      </p>
+      <a class="bouton" href={url} rel={affilie ? 'sponsored noopener noreferrer' : 'noopener noreferrer'} target="_blank">
+        {etiquette}
+      </a>
+      <p class="mention">
+        {affilie ? monetization.affiliation.avecAffiliation : monetization.affiliation.sansAffiliation}
+      </p>
+    </aside>
+  )
+}

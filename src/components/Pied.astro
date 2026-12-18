@@ -1,0 +1,48 @@
+---
+import Logo from './Logo.astro';
+import { categories, site } from '../config/site';
+import { cheminDe } from '../lib/articles';
+---
+
+<footer class="pied">
+  <div class="cadre pied-grille">
+    <div>
+      <a class="logo-lien" href="/" aria-label="Yan1Up, accueil">
+        <Logo taille="pied" />
+      </a>
+      <p class="mention">{site.slogan}</p>
+      <p class="mention">Un blogue de {site.auteur.nom}. Un cadeau de {site.cadeau.de}.</p>
+    </div>
+    <div>
+      <p class="kicker">Explorer</p>
+      <ul>
+        {
+          site.navigation.map((lien) => (
+            <li>
+              <a href={lien.href}>{lien.libelle}</a>
+            </li>
+          ))
+        }
+        <li><a href="/rss.xml">Flux RSS</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="kicker">Catégories</p>
+      <ul>
+        {
+          categories.map((categorie) => (
+            <li>
+              <a href={cheminDe(`/categories/${categorie.slug}`)}>{categorie.id}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+  <div class="cadre mentions">
+    <p style="margin:0">
+      © {new Date().getFullYear()} {site.nom}. Les noms de jeux appartiennent à leurs créateurs.
+      Visuels de jeux : Nintendo et Rockstar Games. Le logo du site est original.
+    </p>
+  </div>
+</footer>

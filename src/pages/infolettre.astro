@@ -1,0 +1,87 @@
+---
+import Infolettre from '../components/Infolettre.astro';
+import Base from '../layouts/Base.astro';
+import { monetization } from '../config/monetization';
+
+const description =
+  'Un courriel par semaine : les nouvelles critiques de Yan1Up et les meilleurs rabais de jeux vidéo, avec le pays indiqué. Canada et France d’abord.';
+---
+
+<Base titre="Infolettre" description={description} chemin="/infolettre/">
+  <div class="cadre page">
+    <header class="page-intro">
+      <p class="sourcil">Un courriel par semaine</p>
+      <h1>L’infolettre Yan1Up</h1>
+      <p class="chapo">{monetization.infolettre.texte}</p>
+    </header>
+
+    <Infolettre page />
+
+    <section class="edition" aria-labelledby="titre-apercu">
+      <div class="edition-intro">
+        <p class="kicker">Aperçu d’une édition</p>
+        <h2 id="titre-apercu">À quoi ressemble le courriel</h2>
+        <p class="mention">
+          Exemple de format seulement. Ce n’est pas une édition envoyée, et les rabais
+          ci-dessous ne sont pas des offres en cours.
+        </p>
+      </div>
+      <article class="edition-lettre" aria-label="Exemple de format de l’infolettre">
+        <header class="edition-barre">
+          <p class="edition-marque">Yan1Up</p>
+          <p class="edition-sous">Semaine du 14 décembre 2026 · exemple</p>
+        </header>
+        <div class="edition-corps">
+          <section aria-labelledby="apercu-critiques">
+            <h3 id="apercu-critiques">Nouvelles critiques</h3>
+            <ul class="edition-liste">
+              <li>
+                <span class="edition-jeu">Paper Mario</span>
+                <span class="note-coin note-coin-inline" data-legendaire="true">★ 11 / 10</span>
+                <span class="mention">La seule note hors échelle du blogue.</span>
+              </li>
+              <li>
+                <span class="edition-jeu">Super Mario Odyssey</span>
+                <span class="note-coin note-coin-inline" data-haute="true">9,5 / 10</span>
+                <span class="mention">Le chapeau, les royaumes, New Donk City.</span>
+              </li>
+            </ul>
+          </section>
+          <section aria-labelledby="apercu-rabais">
+            <h3 id="apercu-rabais">Rabais de la semaine</h3>
+            <ul class="edition-liste">
+              <li class="rabais">
+                <div class="rabais-tete">
+                  <span class="badge-pays">🇨🇦 Canada</span>
+                  <span class="edition-jeu">Super Mario Bros. Wonder</span>
+                </div>
+                <p>Nintendo eShop · exemple, −30 %. Prix illustratif, pas une offre en cours.</p>
+              </li>
+              <li class="rabais">
+                <div class="rabais-tete">
+                  <span class="badge-pays">🇫🇷 France</span>
+                  <span class="edition-jeu">Astro Bot</span>
+                </div>
+                <p>PlayStation Store · exemple, −25 %. Prix illustratif, pas une offre en cours.</p>
+              </li>
+              <li class="rabais">
+                <div class="rabais-tete">
+                  <span class="badge-pays">🇨🇦 Canada</span>
+                  <span class="edition-jeu">Halo Infinite</span>
+                </div>
+                <p>Boutique Xbox · exemple, −40 %. Prix illustratif, pas une offre en cours.</p>
+              </li>
+              <li class="rabais">
+                <div class="rabais-tete">
+                  <span class="badge-pays">🇨🇦 🇫🇷 Canada & France</span>
+                  <span class="edition-jeu">Hades II</span>
+                </div>
+                <p>Steam · exemple, −20 %. Prix illustratif, pas une offre en cours.</p>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </article>
+    </section>
+  </div>
+</Base>

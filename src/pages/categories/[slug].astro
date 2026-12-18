@@ -1,0 +1,49 @@
+---
+import CarteArticle from '../../components/CarteArticle.astro';
+import Base from '../../layouts/Base.astro';
+import { categories } from '../../config/site';
+import { articlesPublies, cheminDe, dansCategorie } from '../../lib/articles';
+
+export function getStaticPaths() {
+  return categories.map((categorie) => ({
+    params: { slug: categorie.slug },
+    props: { categorie },
+  }));
+}
+
+interface Props {
+  categorie: (typeof categories)[number];
+}
+
+const { categorie } = Astro.props;
+const articles = dansCategorie(await articlesPublies(), categorie.id);
+---
+
+<Base
+  titre={categorie.id}
+  description={categorie.description}
+  chemin={cheminDe(`/categories/${categorie.slug}`)}
+>
+  <div class="cadre page">
+    <header class="page-intro">
+      <p class="sourcil">
+        <a href="/categories/">Catégories</a>
+      </p>
+      <h1>{categorie.id}</h1>
+      <p class="chapo">{categorie.description}</p>
+    </header>
+    {
+      articles.length > 0 ? (
+        <div class="grille">
+          {articles.map((article) => (
+            <CarteArticle article={article} />
+          ))}
+        </div>
+      ) : (
+        <p class="relief" style="margin:0;padding:1rem 1.1rem">
+          Rien dans ce rayon pour l’instant. La prochaine partie va peut-être changer ça.
+        </p>
+      )
+    }
+  </div>
+</Base>

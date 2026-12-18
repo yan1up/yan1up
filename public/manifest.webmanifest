@@ -1,0 +1,18 @@
+{
+  "name": "Yan1Up",
+  "short_name": "Yan1Up",
+  "description": "Du 8-bit aux sorties du jour. Le blogue de jeux vidéo de Yan-Erik.",
+  "lang": "fr-CA",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#E60012",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

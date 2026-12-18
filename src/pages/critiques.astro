@@ -1,0 +1,83 @@
+---
+import CarteArticle from '../components/CarteArticle.astro';
+import Base from '../layouts/Base.astro';
+import { articlesPublies, critiquesSeules } from '../lib/articles';
+
+const articles = critiquesSeules(await articlesPublies()).sort((a, b) => {
+  const noteA = a.data.note ?? -1;
+  const noteB = b.data.note ?? -1;
+  return noteB - noteA || b.data.date.getTime() - a.data.date.getTime();
+});
+
+const description =
+  'Les critiques de Yan-Erik, notées sur 10. Une seule a le droit de dépasser. Trie par coup de cœur ou par date, et lis le verdict avant de sortir la manette.';
+---
+
+<Base titre="Critiques" description={description} chemin="/critiques/">
+  <div class="cadre page">
+    <header class="page-intro">
+      <p class="sourcil">Notes sur 10</p>
+      <h1>Les critiques</h1>
+      <p class="chapo">
+        Une note, des points forts, des points faibles, et une phrase pour trancher.
+        {articles.length === 0
+          ? ' Les tests s’en viennent.'
+          : ` ${articles.length} ${articles.length > 1 ? 'critiques sont' : 'critique est'} en ligne.`}
+      </p>
+    </header>
+
+    {
+      articles.length > 0 && (
+        <div class="filtres" role="group" aria-label="Trier les critiques">
+          <button class="tri-bouton" type="button" data-tri="note" aria-pressed="true">
+            Par note
+          </button>
+          <button class="tri-bouton" type="button" data-tri="date" aria-pressed="false">
+            Plus récentes
+          </button>
+        </div>
+      )
+    }
+
+    <p class="mention" id="precision-tri" style="margin:0">
+      {articles.length > 0 ? 'Triées par note, les plus hautes en premier.' : ''}
+    </p>
+
+    <div class="grille" id="liste-critiques">
+      {articles.map((article) => <CarteArticle article={article} />)}
+    </div>
+  </div>
+</Base>
+
+<script>
+  const boutons = document.querySelectorAll<HTMLButtonElement>('[data-tri]');
+  const liste = document.querySelector<HTMLElement>('#liste-critiques');
+  const precision = document.querySelector<HTMLElement>('#precision-tri');
+
+  function trier(mode: string) {
+    if (!liste) return;
+    const cartes = [...liste.querySelectorAll<HTMLElement>('[data-carte]')];
+    cartes.sort((a, b) => {
+      const noteA = Number(a.dataset.note || -1);
+      const noteB = Number(b.dataset.note || -1);
+      const dateA = Date.parse(a.dataset.date || '');
+      const dateB = Date.parse(b.dataset.date || '');
+      if (mode === 'date') return dateB - dateA || noteB - noteA;
+      return noteB - noteA || dateB - dateA;
+    });
+    cartes.forEach((carte) => liste.appendChild(carte));
+    boutons.forEach((bouton) => {
+      bouton.setAttribute('aria-pressed', String(bouton.dataset.tri === mode));
+    });
+    if (precision) {
+      precision.textContent =
+        mode === 'date'
+          ? 'Triées par date, les plus récentes en premier.'
+          : 'Triées par note, les plus hautes en premier.';
+    }
+  }
+
+  boutons.forEach((bouton) => {
+    bouton.addEventListener('click', () => trier(bouton.dataset.tri ?? 'note'));
+  });
+</script>

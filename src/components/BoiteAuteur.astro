@@ -1,0 +1,17 @@
+---
+import Logo from './Logo.astro';
+import { site } from '../config/site';
+---
+
+<aside class="auteur relief auteur-grille">
+  <div class="portrait" aria-hidden="true">
+    <Logo taille="pied" />
+  </div>
+  <div>
+    <p class="kicker">L’auteur</p>
+    <h2 style="margin:0.2rem 0 0.4rem;font-size:1.6rem">{site.auteur.nom}</h2>
+    <p class="mention" style="margin-top:0">{site.auteur.role}</p>
+    <p>{site.auteur.bio}</p>
+    <p class="mention">{site.auteur.signature}</p>
+  </div>
+</aside>

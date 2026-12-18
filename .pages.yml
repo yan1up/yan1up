@@ -1,0 +1,167 @@
+# Pages CMS — branche ce dépôt GitHub, le fichier est lu automatiquement.
+# Les articles vivent dans src/content/articles. Le nom du fichier (sans .md)
+# devient l'adresse publique : super-mario-bros-wonder.md → /articles/super-mario-bros-wonder/
+# Un statut « brouillon » reste éditable ici, mais le site ne le publie pas.
+
+media:
+  input: public/couvertures
+  output: /couvertures
+
+content:
+  - name: articles
+    label: Articles
+    type: collection
+    path: src/content/articles
+    format: yaml-frontmatter
+    filename: "{primary}.md"
+    subfolders: false
+    view:
+      primary: titre
+      fields: [titre, date, statut, note, categories]
+      sort: [date, titre]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: titre
+        label: Titre
+        type: string
+        required: true
+        description: Le titre affiché et utilisé pour le référencement.
+
+      - name: date
+        label: Date
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+
+      - name: jeu
+        label: Jeu couvert
+        type: string
+        description: Nom du jeu, s'il y en a un seul. Sert à la fiche structurée. Laisse vide pour un dossier ou une sélection.
+
+      - name: categories
+        label: Catégories
+        type: select
+        required: true
+        description: Une ou plusieurs. « Critiques » s'ajoute aux tests notés.
+        options:
+          multiple: true
+          min: 1
+          values:
+            - Nintendo
+            - Critiques
+            - Impressions
+            - Rétro
+            - Indés
+            - Multiplateforme
+
+      - name: plateformes
+        label: Plateformes
+        type: string
+        list: true
+        description: "Exemples : Nintendo Switch, Super Nintendo, PC, PlayStation, Xbox, Mobile."
+
+      - name: note
+        label: Note sur 10
+        type: number
+        description: Entre 0 et 11. L'échelle habituelle s'arrête à 10. Le 11 est réservé à une critique hors norme. Une décimale au besoin (9.5). Laisse vide si ce n'est pas une critique notée.
+        options:
+          min: 0
+          max: 11
+          step: 0.1
+
+      - name: pointsForts
+        label: Points forts
+        type: string
+        list: true
+
+      - name: pointsFaibles
+        label: Points faibles
+        type: string
+        list: true
+
+      - name: verdict
+        label: Phrase de verdict
+        type: text
+        description: La phrase affichée dans la boîte Verdict quand l'article a une note.
+
+      - name: resume
+        label: Résumé
+        type: text
+        required: true
+        description: Deux phrases. Sert de chapô, de meta description et d'extrait dans les cartes. Vise 140 à 160 caractères.
+
+      - name: couverture
+        label: Image de couverture
+        type: image
+        required: true
+        description: Photo large 16:9 (JPG ou WebP), dans le dossier des couvertures.
+
+      - name: couvertureAlt
+        label: Texte de remplacement de la couverture
+        type: string
+        required: true
+        description: Décris la photo pour quelqu'un qui ne la voit pas. Pas besoin de répéter « image de ».
+
+      - name: credit
+        label: Crédit photo
+        type: string
+        description: Source du visuel, par exemple « Visuel officiel Nintendo ».
+
+      - name: creditUrl
+        label: Lien du crédit photo
+        type: string
+        description: Adresse https de la fiche (Wikimedia, Unsplash, Pexels).
+
+      - name: affiliation
+        label: Lien affilié (optionnel)
+        type: object
+        description: Encart « Où se procurer le jeu ». Laisse vide s'il n'y a pas de lien.
+        fields:
+          - name: etiquette
+            label: Texte du bouton
+            type: string
+            required: true
+          - name: url
+            label: Adresse https
+            type: string
+            required: true
+            description: Doit commencer par https://. Aucun javascript: ni adresse relative.
+          - name: marchand
+            label: Marchand
+            type: string
+            required: true
+          - name: affilie
+            label: Ce lien est affilié
+            type: boolean
+            default: false
+            description: Active la mention de commission. Laisse décoché pour une simple page officielle.
+
+      - name: statut
+        label: Statut
+        type: select
+        required: true
+        default: publié
+        options:
+          values:
+            - { value: publié, label: Publié }
+            - { value: brouillon, label: Brouillon }
+
+      - name: vedette
+        label: Mettre à la une
+        type: boolean
+        default: false
+        description: L'article à la une le plus récent occupe la grande carte de l'accueil.
+
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+
+      - name: body
+        label: Corps
+        type: rich-text
+        required: true
+        description: Le texte de l'article, en Markdown. Les titres de section commencent par ##.

@@ -1,0 +1,237 @@
+---
+import { render } from 'astro:content';
+import BoiteAuteur from '../../components/BoiteAuteur.astro';
+import BoiteVerdict from '../../components/BoiteVerdict.astro';
+import CarteArticle from '../../components/CarteArticle.astro';
+import EmplacementPub from '../../components/EmplacementPub.astro';
+import EncartAffiliation from '../../components/EncartAffiliation.astro';
+import Sommaire from '../../components/Sommaire.astro';
+import Base from '../../layouts/Base.astro';
+import { site, categorieParId } from '../../config/site';
+import {
+  articlesPublies,
+  cheminDe,
+  formaterDate,
+  jourIso,
+  lienArticle,
+  minutesDeLecture,
+  suggerer,
+  urlAbsolue,
+} from '../../lib/articles';
+
+export async function getStaticPaths() {
+  const articles = await articlesPublies();
+  return articles.map((article) => ({
+    params: { slug: article.id },
+  }));
+}
+
+const { slug } = Astro.params;
+const articles = await articlesPublies();
+const article = articles.find((entree) => entree.id === slug);
+
+if (!article) {
+  throw new Error(`Article introuvable : ${slug}`);
+}
+
+const { Content, headings } = await render(article);
+const { data } = article;
+const chemin = lienArticle(article.id);
+const principale = data.categories.find((categorie) => categorie !== 'Critiques') ?? data.categories[0];
+const pageCategorie = categorieParId(principale);
+const suggestions = suggerer(article, articles);
+const image = `/og/${article.id}.png`;
+const url = urlAbsolue(chemin);
+
+const fil = [
+  { nom: 'Accueil', href: '/' },
+  pageCategorie
+    ? { nom: pageCategorie.id, href: cheminDe(`/categories/${pageCategorie.slug}`) }
+    : { nom: 'Articles', href: '/' },
+];
+
+const jsonLd: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      ...fil.map((etape, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: etape.nom,
+        item: urlAbsolue(etape.href),
+      })),
+      {
+        '@type': 'ListItem',
+        position: fil.length + 1,
+        name: data.titre,
+        item: url,
+      },
+    ],
+  },
+];
+
+if (typeof data.note === 'number') {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'Review',
+    name: data.titre,
+    reviewBody: data.resume,
+    datePublished: jourIso(data.date),
+    inLanguage: site.langue,
+    url,
+    image: urlAbsolue(image),
+    author: { '@type': 'Person', name: site.auteur.nom },
+    publisher: { '@type': 'Organization', name: site.nom, url: site.url },
+    itemReviewed: {
+      '@type': 'VideoGame',
+      name: data.jeu ?? data.titre,
+      gamePlatform: data.plateformes,
+    },
+    reviewRating: {
+      '@type': 'Rating',
+      ratingValue: data.note,
+      bestRating: data.note > 10 ? 11 : 10,
+      worstRating: 0,
+    },
+  });
+} else {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: data.titre,
+    description: data.resume,
+    datePublished: jourIso(data.date),
+    inLanguage: site.langue,
+    url,
+    image: urlAbsolue(image),
+    author: { '@type': 'Person', name: site.auteur.nom },
+    publisher: { '@type': 'Organization', name: site.nom, url: site.url },
+    keywords: data.tags.join(', '),
+  });
+}
+---
+
+<Base
+  titre={data.titre}
+  description={data.resume}
+  chemin={chemin}
+  image={image}
+  type="article"
+  publie={jourIso(data.date)}
+  jsonLd={jsonLd}
+>
+  <article class="cadre page">
+    <div class="colonne" style="display:grid;gap:1.1rem">
+      <header>
+        <p class="fil">
+          {
+            fil.map((etape) => (
+              <>
+                <a href={etape.href}>{etape.nom}</a>
+                <span aria-hidden="true">/</span>
+              </>
+            ))
+          }
+          <span>{data.jeu ?? 'Article'}</span>
+        </p>
+        <div class="badges">
+          {
+            data.categories.map((categorie) => (
+              <a class="pastille" data-categorie={categorie} href={cheminDe(`/categories/${categorieParId(categorie)?.slug ?? ''}`)}>
+                {categorie}
+              </a>
+            ))
+          }
+        </div>
+        <h1 class="article-titre">{data.titre}</h1>
+        <p class="meta">
+          <span>Par {site.auteur.nom}</span>
+          <time datetime={jourIso(data.date)}>{formaterDate(data.date)}</time>
+          <span>{minutesDeLecture(article.body)} min de lecture</span>
+        </p>
+        {data.plateformes.length > 0 && (
+          <p class="meta">
+            <span>Plateformes : {data.plateformes.join(' · ')}</span>
+          </p>
+        )}
+      </header>
+
+      <figure class="couverture-article">
+        <div class="carte-visuel">
+          <img src={data.couverture} alt={data.couvertureAlt} width="1600" height="900" fetchpriority="high" />
+        </div>
+        {
+          data.credit && (
+            <figcaption class="credit-photo">
+              Photo :
+              {
+                data.creditUrl ? (
+                  <a href={data.creditUrl} rel="noopener noreferrer">{data.credit}</a>
+                ) : (
+                  data.credit
+                )
+              }
+            </figcaption>
+          )
+        }
+      </figure>
+
+      <p class="chapo" style="margin:0">{data.resume}</p>
+      <Sommaire headings={headings} />
+
+      <div class="article-corps prose prose-lg max-w-none">
+        <Content />
+      </div>
+
+      {
+        typeof data.note === 'number' && (
+          <BoiteVerdict
+            note={data.note}
+            verdict={data.verdict}
+            pointsForts={data.pointsForts}
+            pointsFaibles={data.pointsFaibles}
+          />
+        )
+      }
+
+      {
+        data.affiliation && (
+          <EncartAffiliation
+            etiquette={data.affiliation.etiquette}
+            url={data.affiliation.url}
+            marchand={data.affiliation.marchand}
+            affilie={data.affiliation.affilie}
+          />
+        )
+      }
+
+      <EmplacementPub emplacement="article" />
+
+      {
+        data.tags.length > 0 && (
+          <p class="meta">
+            {data.tags.map((tag) => (
+              <span class="pastille">#{tag}</span>
+            ))}
+          </p>
+        )
+      }
+
+      <BoiteAuteur />
+
+      {
+        suggestions.length > 0 && (
+          <section aria-labelledby="titre-suggestions" style="display:grid;gap:0.9rem">
+            <h2 id="titre-suggestions" style="margin:0;font-size:1.7rem">À lire ensuite</h2>
+            <div class="grille">
+              {suggestions.map((suggestion) => (
+                <CarteArticle article={suggestion} />
+              ))}
+            </div>
+          </section>
+        )
+      }
+    </div>
+  </article>
+</Base>

@@ -1,0 +1,78 @@
+---
+import '../styles/global.css';
+import Bandeau from '../components/Bandeau.astro';
+import Entete from '../components/Entete.astro';
+import Pied from '../components/Pied.astro';
+import Seo from '../components/Seo.astro';
+import { monetization } from '../config/monetization';
+import { cssDuTheme, site } from '../config/site';
+import { articlesPublies, indexRecherche, jsonSur } from '../lib/articles';
+
+interface Props {
+  titre: string;
+  description: string;
+  chemin?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  publie?: string;
+  robots?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const { titre, description, image, type, publie, robots, jsonLd } = Astro.props;
+const chemin = Astro.props.chemin ?? Astro.url.pathname;
+const index = indexRecherche(await articlesPublies());
+const chargerAdsense =
+  monetization.adsense.actif && monetization.adsense.clientId.startsWith('ca-pub-');
+---
+
+<!doctype html>
+<html lang={site.langue}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      (function () {
+        try {
+          var enregistre = localStorage.getItem('yan1up-theme');
+          var sombre = enregistre
+            ? enregistre === 'sombre'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (sombre) document.documentElement.classList.add('dark');
+          document.documentElement.style.colorScheme = sombre ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
+    <style is:inline set:html={cssDuTheme()}></style>
+    <Seo
+      titre={titre}
+      description={description}
+      chemin={chemin}
+      image={image}
+      type={type}
+      publie={publie}
+      robots={robots}
+      jsonLd={jsonLd}
+    />
+    {
+      chargerAdsense && (
+        <script
+          is:inline
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${monetization.adsense.clientId}`}
+          crossorigin="anonymous"
+        />
+      )
+    }
+  </head>
+  <body>
+    <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+    <Bandeau />
+    <Entete chemin={chemin} />
+    <main id="contenu">
+      <slot />
+    </main>
+    <Pied />
+    <script id="index-recherche" type="application/json" is:inline set:html={jsonSur(index)}></script>
+  </body>
+</html>

@@ -1,0 +1,89 @@
+---
+import Logo from '../components/Logo.astro';
+import { site } from '../config/site';
+import Base from '../layouts/Base.astro';
+
+const description =
+  'Yan1Up est le blogue de jeux vidéo de Yan-Erik, un cadeau de Noël de son beau-frère Nicolas Morin. Critiques, rétro, indés, et de la place pour les partenaires.';
+---
+
+<Base titre="À propos" description={description} chemin="/a-propos/">
+  <div class="cadre page">
+    <header class="page-intro">
+      <p class="sourcil">Le blogue</p>
+      <h1>À propos de Yan1Up</h1>
+      <p class="chapo">
+        Une vie de plus, c’est ce petit bonus qui te ramène dans la partie. Yan1Up, c’est la même
+        idée, mais pour en parler.
+      </p>
+    </header>
+
+    <section class="relief auteur-grille" style="padding:1.1rem">
+      <div class="portrait" aria-hidden="true">
+        <Logo taille="bandeau" />
+      </div>
+      <div>
+        <p class="kicker">{site.auteur.role}</p>
+        <h2 style="margin:0.15rem 0 0.45rem">{site.auteur.nom}</h2>
+        <p>
+          Yan-Erik est un passionné de jeux vidéo, de tous les jeux vidéo. Nintendo a une place à
+          part, et Mario encore plus. Il aime les parties qui commencent « juste un niveau » et
+          finissent bien après l’heure prévue, les musiques qu’on fredonne dans la cuisine, et les
+          jeux qui ont une âme même quand ils tiennent dans une poche.
+        </p>
+        <p style="margin-bottom:0">{site.auteur.signature}</p>
+      </div>
+    </section>
+
+    <section class="relief" style="padding:1.15rem 1.2rem">
+      <h2 style="margin-top:0">Pourquoi Yan1Up</h2>
+      <p>
+        Le nom colle deux choses : Yan, et le 1-Up, cette vie supplémentaire qui te redonne le
+        sourire. Le blogue est son coin pour garder les coups de cœur, les critiques honnêtes et
+        les retours vers les classiques. Pas une note achetée, pas un classement pour faire du
+        bruit. Juste quelqu’un qui aime ça pour vrai, et qui a envie de le raconter.
+      </p>
+      <p style="margin-bottom:0">
+        Les premiers textes donnent le ton : une critique, un dossier, une sélection. La suite
+        s’écrit au fil des parties, directement dans le site.
+      </p>
+    </section>
+
+    <section class="relief" style="padding:1.15rem 1.2rem">
+      <h2 style="margin-top:0">Un cadeau de {site.cadeau.occasion}</h2>
+      <p>
+        Yan1Up est un cadeau de {site.cadeau.de}, le {site.cadeau.lien} de Yan-Erik. L’idée était
+        simple : un endroit à son nom, déjà beau, déjà prêt, pour qu’il n’ait plus qu’à jouer et
+        à raconter. Joyeux Noël.
+      </p>
+      <p style="margin-bottom:0">
+        Le site est pensé pour être modifié facilement. Les couleurs, les textes et les
+        emplacements publicitaires vivent dans deux fichiers de configuration. Les articles se
+        rédigent en Markdown, ou avec Pages CMS branché sur le dépôt.
+      </p>
+    </section>
+
+    <section class="relief" id="partenariats" style="padding:1.15rem 1.2rem">
+      <p class="kicker">Collaborer</p>
+      <h2 style="margin-top:0.2rem">Publicité et partenariats</h2>
+      <p>
+        Yan1Up est tout jeune, et les emplacements sont déjà en place. Si tu veux t’associer au
+        blogue, voici ce qui peut se faire, toujours indiqué clairement comme tel.
+      </p>
+      <ul class="liste-simple">
+        <li>Une bannière commanditaire sur l’accueil.</li>
+        <li>Un emplacement dans les pages d’article, sous le texte.</li>
+        <li>Une mention dans l’infolettre, quand elle sera branchée.</li>
+        <li>Un article en partenariat, étiqueté comme tel. Une note, ça ne s’achète pas.</li>
+      </ul>
+      <p>
+        Les critiques restent indépendantes. Un lien affilié, le jour où il y en a un, sera dit
+        tout haut. Le prix pour le lecteur ne change pas, et le verdict non plus.
+      </p>
+      <p style="margin-bottom:0">
+        Pour en jaser :
+        <a href={`mailto:${site.courriel}`}>{site.courriel}</a>
+      </p>
+    </section>
+  </div>
+</Base>

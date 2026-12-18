@@ -1,0 +1,50 @@
+---
+import Icone from '../../components/Icone.astro';
+import Base from '../../layouts/Base.astro';
+import { categories, type IdCategorie } from '../../config/site';
+import { articlesPublies, cheminDe, dansCategorie } from '../../lib/articles';
+
+const articles = await articlesPublies();
+const icones: Record<IdCategorie, 'plus' | 'etoile' | 'cartouche' | 'manette' | 'portable' | 'fleche'> = {
+  Nintendo: 'plus',
+  Critiques: 'etoile',
+  Impressions: 'fleche',
+  Rétro: 'cartouche',
+  Indés: 'manette',
+  Multiplateforme: 'portable',
+};
+
+const description =
+  'Nintendo, critiques, impressions, rétro, indés et multiplateforme : choisis ton rayon dans le blogue de Yan-Erik.';
+---
+
+<Base titre="Catégories" description={description} chemin="/categories/">
+  <div class="cadre page">
+    <header class="page-intro">
+      <p class="sourcil">Les rayons</p>
+      <h1>Catégories</h1>
+      <p class="chapo">
+        Six portes d’entrée. Tu peux aussi filtrer l’accueil, mais ici chaque rayon a sa page.
+      </p>
+    </header>
+    <div class="categorie-grille">
+      {
+        categories.map((categorie) => {
+          const nombre = dansCategorie(articles, categorie.id).length;
+          return (
+            <a class="categorie-carte relief relief-interactif" href={cheminDe(`/categories/${categorie.slug}`)}>
+              <span class="icone-pastille">
+                <Icone nom={icones[categorie.id]} />
+              </span>
+              <h2>{categorie.id}</h2>
+              <p class="mention" style="margin:0">{categorie.description}</p>
+              <p style="margin:0;font-weight:800">
+                {nombre} {nombre > 1 ? 'articles' : 'article'}
+              </p>
+            </a>
+          );
+        })
+      }
+    </div>
+  </div>
+</Base>

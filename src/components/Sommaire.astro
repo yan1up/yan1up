@@ -1,0 +1,25 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const utiles = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+
+{
+  utiles.length > 0 && (
+    <nav class="sommaire relief" aria-label="Sommaire">
+      <p class="kicker">Dans cet article</p>
+      <ol>
+        {utiles.map((heading) => (
+          <li class={heading.depth === 3 ? 'niveau-3' : undefined}>
+            <a href={`#${heading.slug}`}>{heading.text}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}

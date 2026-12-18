@@ -1,0 +1,75 @@
+---
+import { monetization } from '../config/monetization';
+import { site } from '../config/site';
+import { cheminDe } from '../lib/articles';
+
+interface Props {
+  /** Sur la page dédiée, le titre de page porte déjà la promesse. */
+  page?: boolean;
+}
+
+const { page = false } = Astro.props;
+const action = site.infolettreAction;
+const branche = action.startsWith('https://');
+const texte = monetization.infolettre;
+---
+
+{
+  texte.actif && (
+    <section class="infolettre relief" id="infolettre" aria-labelledby="titre-infolettre">
+      <p class="kicker">Infolettre hebdomadaire</p>
+      <h2 id="titre-infolettre" style="margin:0.25rem 0 0;font-size:1.7rem">
+        {texte.titre}
+      </h2>
+      {!page && <p>{texte.texte}</p>}
+      <form
+        class="form-ligne"
+        method="post"
+        action={branche ? action : undefined}
+        data-branche={branche ? 'true' : 'false'}
+      >
+        <label class="visuellement-cache" for="courriel-infolettre">
+          {texte.etiquetteCourriel}
+        </label>
+        <input
+          id="courriel-infolettre"
+          name="email"
+          type="email"
+          required
+          autocomplete="email"
+          placeholder="ton@courriel.ca"
+        />
+        <button class="bouton bouton-principal" type={branche ? 'submit' : 'button'} data-inscription>
+          {texte.etiquetteBouton}
+        </button>
+      </form>
+      <p class="mention" data-message hidden>
+        {texte.messageEnAttente}
+      </p>
+      {!branche && <p class="mention">{texte.mentionPrototype}</p>}
+      {
+        !page && (
+          <p class="mention" style="margin-top:0.8rem">
+            <a href={cheminDe('/infolettre')}>Voir à quoi ressemble une édition</a>
+          </p>
+        )
+      }
+    </section>
+  )
+}
+
+<script>
+  const formulaire = document.querySelector<HTMLFormElement>('#infolettre form');
+  const message = document.querySelector<HTMLElement>('#infolettre [data-message]');
+  const bouton = document.querySelector<HTMLButtonElement>('#infolettre [data-inscription]');
+  if (formulaire && message && formulaire.dataset.branche !== 'true') {
+    const montrer = () => {
+      message.hidden = false;
+    };
+    bouton?.addEventListener('click', montrer);
+    formulaire.addEventListener('submit', (evenement) => {
+      evenement.preventDefault();
+      montrer();
+    });
+  }
+</script>

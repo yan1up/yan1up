@@ -1,0 +1,59 @@
+---
+import { categories } from '../config/site';
+---
+
+<div class="filtres" role="group" aria-label="Filtrer par catégorie">
+  <button class="filtre" type="button" data-filtre="Tous" aria-pressed="true">Tous</button>
+  {
+    categories.map((categorie) => (
+      <button class="filtre" type="button" data-filtre={categorie.id} aria-pressed="false">
+        {categorie.id}
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  const boutons = document.querySelectorAll<HTMLButtonElement>('[data-filtre]');
+  const cartes = document.querySelectorAll<HTMLElement>('[data-carte]');
+  const vedette = document.querySelector<HTMLElement>('[data-vedette]');
+  const vide = document.querySelector<HTMLElement>('[data-vide]');
+
+  function correspond(element: HTMLElement, filtre: string): boolean {
+    if (filtre === 'Tous') return true;
+    return (element.dataset.categories ?? '').split('|').includes(filtre);
+  }
+
+  function appliquer(filtre: string) {
+    boutons.forEach((bouton) => {
+      bouton.setAttribute('aria-pressed', String(bouton.dataset.filtre === filtre));
+    });
+
+    if (vedette) vedette.hidden = !correspond(vedette, filtre);
+
+    let visibles = 0;
+    cartes.forEach((carte) => {
+      const montrer = correspond(carte, filtre);
+      carte.hidden = !montrer;
+      if (montrer) visibles += 1;
+    });
+
+    if (vide) {
+      const vedetteVisible = Boolean(vedette && !vedette.hidden);
+      vide.hidden = visibles > 0 || vedetteVisible;
+    }
+
+    const url = new URL(window.location.href);
+    if (filtre === 'Tous') url.searchParams.delete('filtre');
+    else url.searchParams.set('filtre', filtre);
+    window.history.replaceState(null, '', url);
+  }
+
+  boutons.forEach((bouton) => {
+    bouton.addEventListener('click', () => appliquer(bouton.dataset.filtre ?? 'Tous'));
+  });
+
+  const demande = new URLSearchParams(window.location.search).get('filtre');
+  const connu = [...boutons].some((bouton) => bouton.dataset.filtre === demande);
+  if (demande && connu) appliquer(demande);
+</script>

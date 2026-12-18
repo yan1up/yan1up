@@ -1,0 +1,201 @@
+---
+import Icone from './Icone.astro';
+import Logo from './Logo.astro';
+import { site } from '../config/site';
+import { cheminDe } from '../lib/articles';
+
+interface Props {
+  chemin: string;
+}
+
+const { chemin } = Astro.props;
+
+const ici = chemin === '/' ? '/' : chemin.endsWith('/') ? chemin : `${chemin}/`;
+
+function actif(href: string): boolean {
+  const cible = cheminDe(href);
+  if (cible === '/') return ici === '/';
+  return ici === cible || ici.startsWith(cible);
+}
+---
+
+<header class="entete">
+  <div class="cadre entete-grille">
+    <div class="marque">
+      <a class="logo-lien" href="/" aria-label={`Yan1Up, accueil. ${site.slogan}`}>
+        <Logo taille="entete" />
+      </a>
+    </div>
+
+    <nav class="nav-principale" aria-label="Navigation principale">
+      {
+        site.navigation.map((lien) => (
+          <a class="nav-lien" href={lien.href} aria-current={actif(lien.href) ? 'page' : undefined}>
+            {lien.libelle}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="outils">
+    <form class="recherche" role="search">
+      <label class="visuellement-cache" for="champ-recherche">Rechercher dans les articles</label>
+      <span class="recherche-icone"><Icone nom="recherche" /></span>
+      <input
+        id="champ-recherche"
+        type="search"
+        placeholder="Rechercher…"
+        autocomplete="off"
+        enterkeyhint="search"
+        aria-autocomplete="list"
+        aria-expanded="false"
+        aria-controls="resultats-recherche"
+      />
+      <div class="resultats relief" id="resultats-recherche" hidden></div>
+    </form>
+
+    <button class="theme-bouton" type="button" data-theme aria-label="Activer le mode sombre">
+      <Icone nom="lune" classe="icone-lune" />
+      <Icone nom="soleil" classe="icone-soleil" />
+    </button>
+    </div>
+  </div>
+  <p class="visuellement-cache" id="recherche-statut" aria-live="polite"></p>
+</header>
+
+<script>
+  const racine = document.documentElement;
+  const boutonTheme = document.querySelector<HTMLButtonElement>('[data-theme]');
+
+  function libelleTheme(sombre: boolean): string {
+    return sombre ? 'Activer le mode clair' : 'Activer le mode sombre';
+  }
+
+  if (boutonTheme) {
+    const sombreAuDepart = racine.classList.contains('dark');
+    boutonTheme.setAttribute('aria-label', libelleTheme(sombreAuDepart));
+    boutonTheme.addEventListener('click', () => {
+      const sombre = !racine.classList.contains('dark');
+      racine.classList.toggle('dark', sombre);
+      racine.style.colorScheme = sombre ? 'dark' : 'light';
+      localStorage.setItem('yan1up-theme', sombre ? 'sombre' : 'clair');
+      boutonTheme.setAttribute('aria-label', libelleTheme(sombre));
+    });
+  }
+
+  const champ = document.querySelector<HTMLInputElement>('#champ-recherche');
+  const liste = document.querySelector<HTMLElement>('#resultats-recherche');
+  const statut = document.querySelector<HTMLElement>('#recherche-statut');
+  const formulaire = document.querySelector<HTMLFormElement>('.recherche');
+  const source = document.querySelector<HTMLScriptElement>('#index-recherche');
+
+  interface Entree {
+    titre: string;
+    resume: string;
+    categories: string[];
+    tags: string[];
+    url: string;
+    note: string | null;
+    date: string;
+  }
+
+  function normaliser(texte: string): string {
+    return texte
+      .toLocaleLowerCase('fr-CA')
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '');
+  }
+
+  function vider(noeud: HTMLElement) {
+    while (noeud.firstChild) noeud.removeChild(noeud.firstChild);
+  }
+
+  let index: Entree[] = [];
+  if (source?.textContent) {
+    try {
+      index = JSON.parse(source.textContent) as Entree[];
+    } catch {
+      index = [];
+    }
+  }
+
+  function fermer() {
+    if (!liste || !champ) return;
+    liste.hidden = true;
+    champ.setAttribute('aria-expanded', 'false');
+  }
+
+  function afficher(resultats: Entree[]) {
+    if (!liste || !champ || !statut) return;
+    vider(liste);
+    if (champ.value.trim() === '') {
+      fermer();
+      statut.textContent = '';
+      return;
+    }
+
+    if (resultats.length === 0) {
+      const vide = document.createElement('p');
+      vide.className = 'mention';
+      vide.style.margin = '0.4rem 0.6rem';
+      vide.textContent = 'Aucun article ne correspond.';
+      liste.appendChild(vide);
+    } else {
+      resultats.forEach((entree) => {
+        const lien = document.createElement('a');
+        lien.className = 'resultat';
+        lien.href = entree.url;
+        const titre = document.createElement('strong');
+        titre.textContent = entree.titre;
+        const detail = document.createElement('small');
+        const note = entree.note ? ` · ${entree.note} / 10` : '';
+        detail.textContent = `${entree.categories.join(' · ')} · ${entree.date}${note}`;
+        lien.append(titre, detail);
+        liste.appendChild(lien);
+      });
+    }
+
+    liste.hidden = false;
+    champ.setAttribute('aria-expanded', 'true');
+    statut.textContent =
+      resultats.length === 0
+        ? 'Aucun article trouvé.'
+        : `${resultats.length} article${resultats.length > 1 ? 's' : ''} trouvé${resultats.length > 1 ? 's' : ''}.`;
+  }
+
+  function chercher() {
+    if (!champ) return;
+    const requete = normaliser(champ.value.trim());
+    if (!requete) {
+      afficher([]);
+      return;
+    }
+    const resultats = index
+      .filter((entree) =>
+        normaliser(`${entree.titre} ${entree.resume} ${entree.categories.join(' ')} ${entree.tags.join(' ')}`).includes(
+          requete,
+        ),
+      )
+      .slice(0, 8);
+    afficher(resultats);
+  }
+
+  champ?.addEventListener('input', chercher);
+  formulaire?.addEventListener('submit', (evenement) => {
+    evenement.preventDefault();
+    const premier = liste?.querySelector('a');
+    if (premier instanceof HTMLAnchorElement) window.location.assign(premier.href);
+  });
+
+  document.addEventListener('click', (evenement) => {
+    if (!(evenement.target instanceof Node) || !formulaire?.contains(evenement.target)) fermer();
+  });
+
+  document.addEventListener('keydown', (evenement) => {
+    if (evenement.key === 'Escape') fermer();
+    if (evenement.key === '/' && document.activeElement !== champ && !(document.activeElement instanceof HTMLInputElement)) {
+      evenement.preventDefault();
+      champ?.focus();
+    }
+  });
+</script>

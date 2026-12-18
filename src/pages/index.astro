@@ -1,0 +1,49 @@
+---
+import ArticleVedette from '../components/ArticleVedette.astro';
+import CarteArticle from '../components/CarteArticle.astro';
+import EmplacementPub from '../components/EmplacementPub.astro';
+import FiltresCategories from '../components/FiltresCategories.astro';
+import Infolettre from '../components/Infolettre.astro';
+import Logo from '../components/Logo.astro';
+import Base from '../layouts/Base.astro';
+import { site } from '../config/site';
+import { articlesPublies, choisirVedette } from '../lib/articles';
+
+const articles = await articlesPublies();
+const vedette = choisirVedette(articles);
+const suite = articles.filter((article) => article.id !== vedette?.id);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: site.nom,
+  url: `${site.url}/`,
+  inLanguage: site.langue,
+  description: site.description,
+  author: { '@type': 'Person', name: site.auteur.nom },
+};
+---
+
+<Base titre={site.titre} description={site.description} chemin="/" jsonLd={jsonLd}>
+  <div class="cadre accueil">
+    <h1 class="bande-titre">
+      <Logo taille="bandeau" />
+    </h1>
+
+    {vedette && <ArticleVedette article={vedette} />}
+
+    <section aria-labelledby="titre-articles" style="display:grid;gap:0.75rem;min-width:0">
+      <h2 id="titre-articles" style="margin:0;font-size:1.35rem">Les articles</h2>
+      <FiltresCategories />
+      <div class="grille">
+        {suite.map((article) => <CarteArticle article={article} />)}
+      </div>
+      <p class="relief" data-vide hidden style="margin:0;padding:0.9rem 1rem">
+        Aucun article dans cette catégorie pour l’instant. Essaie « Tous », il y a de la lecture.
+      </p>
+    </section>
+
+    <EmplacementPub emplacement="accueil" />
+    <Infolettre />
+  </div>
+</Base>

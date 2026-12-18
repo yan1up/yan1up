@@ -1,0 +1,60 @@
+---
+import Icone from './Icone.astro';
+import { formaterNote } from '../lib/articles';
+
+interface Props {
+  note: number;
+  verdict?: string;
+  pointsForts: string[];
+  pointsFaibles: string[];
+}
+
+const { note, verdict, pointsForts, pointsFaibles } = Astro.props;
+const legendaire = note > 10;
+const haute = note >= 9 && !legendaire;
+---
+
+<section class="verdict relief" aria-label="Verdict">
+  <div class="verdict-tete">
+    <p class:list={['note-cercle', haute && 'note-haute', legendaire && 'note-legendaire']}>
+      {legendaire && <span class="note-legendaire-marque">1-UP</span>}
+      <span class="note-cercle-chiffre">{formaterNote(note)}</span>
+      <span class="note-cercle-sur">/ 10</span>
+    </p>
+    <div>
+      <p class="kicker">Verdict</p>
+      {verdict && <p class="phrase-verdict">{verdict}</p>}
+    </div>
+  </div>
+  {
+    (pointsForts.length > 0 || pointsFaibles.length > 0) && (
+      <div class="colonnes-verdict">
+        {pointsForts.length > 0 && (
+          <div class="points-forts">
+            <h3>
+              <Icone nom="coche" /> Points forts
+            </h3>
+            <ul>
+              {pointsForts.map((point) => (
+                <li>{point}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {pointsFaibles.length > 0 && (
+          <div class="points-faibles">
+            <h3>
+              <Icone nom="moins" /> Points faibles
+            </h3>
+            <ul>
+              {pointsFaibles.map((point) => (
+                <li>{point}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    )
+  }
+</section>
+

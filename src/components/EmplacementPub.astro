@@ -1,0 +1,58 @@
+---
+/**
+ * Emplacement publicitaire.
+ * La décision (AdSense, commanditaire ou aperçu) se prend dans
+ * src/config/monetization.ts. Le composant ne fait qu'afficher.
+ */
+import {
+  adsensePret,
+  commanditairePret,
+  monetization,
+  type NomEmplacement,
+} from '../config/monetization';
+
+interface Props {
+  emplacement: NomEmplacement;
+}
+
+const { emplacement } = Astro.props;
+const annonce = adsensePret(emplacement);
+const partenaire = !annonce && commanditairePret();
+const identifiant = monetization.adsense.emplacements[emplacement];
+---
+
+<aside class="pub relief" aria-label="Espace publicitaire">
+  {
+    annonce ? (
+      <div class="annonce-ads">
+        <ins
+          class="adsbygoogle"
+          style="display:block"
+          data-ad-client={monetization.adsense.clientId}
+          data-ad-slot={identifiant}
+          data-ad-format="auto"
+          data-full-width-responsive="true"
+        />
+      </div>
+    ) : partenaire ? (
+      <a href={monetization.commanditaire.url} rel="sponsored noopener noreferrer" target="_blank">
+        <p class="kicker">{monetization.commanditaire.etiquette}</p>
+        <h2 style="margin:0.3rem 0 0;font-size:1.35rem">{monetization.commanditaire.titre}</h2>
+        {monetization.commanditaire.texte && <p>{monetization.commanditaire.texte}</p>}
+      </a>
+    ) : (
+      <div>
+        <p class="kicker">{monetization.emplacements.apercuTitre}</p>
+        <p>{monetization.emplacements.apercuTexte}</p>
+      </div>
+    )
+  }
+</aside>
+
+{
+  annonce && (
+    <script is:inline>
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  )
+}

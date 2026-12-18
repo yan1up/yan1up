@@ -1,0 +1,64 @@
+---
+import type { Article } from '../lib/articles';
+import { formaterDate, formaterNote, lienArticle, minutesDeLecture } from '../lib/articles';
+
+interface Props {
+  article: Article;
+  niveau?: 'h2' | 'h3';
+}
+
+const { article, niveau = 'h2' } = Astro.props;
+const { data } = article;
+const Titre = niveau;
+const legendaire = typeof data.note === 'number' && data.note > 10;
+const haute = typeof data.note === 'number' && data.note >= 9 && !legendaire;
+---
+
+<a
+  class="carte relief relief-interactif"
+  href={lienArticle(article.id)}
+  data-carte
+  data-categories={data.categories.join('|')}
+  data-note={typeof data.note === 'number' ? String(data.note) : ''}
+  data-date={data.date.toISOString()}
+>
+  <div class="carte-visuel">
+    <img
+      src={data.couverture}
+      alt=""
+      width="1200"
+      height="675"
+      loading="lazy"
+      decoding="async"
+    />
+    {
+      typeof data.note === 'number' && (
+        <span
+          class="note-coin"
+          data-haute={haute ? 'true' : undefined}
+          data-legendaire={legendaire ? 'true' : undefined}
+        >
+          {legendaire ? '★ ' : ''}
+          {formaterNote(data.note)} / 10
+        </span>
+      )
+    }
+  </div>
+  <div class="carte-corps">
+    <div class="badges">
+      {
+        data.categories.map((categorie) => (
+          <span class="pastille" data-categorie={categorie}>
+            {categorie}
+          </span>
+        )        )
+      }
+    </div>
+    <Titre>{data.titre}</Titre>
+    <p class="mention" style="margin:0">{data.resume}</p>
+    <p class="meta">
+      <time datetime={data.date.toISOString().slice(0, 10)}>{formaterDate(data.date)}</time>
+      <span>{minutesDeLecture(article.body)} min de lecture</span>
+    </p>
+  </div>
+</a>

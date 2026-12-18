@@ -1,0 +1,60 @@
+---
+import { site } from '../config/site';
+import { jsonSur, urlAbsolue } from '../lib/articles';
+
+interface Props {
+  titre: string;
+  description: string;
+  chemin: string;
+  image?: string;
+  type?: 'website' | 'article';
+  publie?: string;
+  robots?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  titre,
+  description,
+  chemin,
+  image = '/og/yan1up.png',
+  type = 'website',
+  publie,
+  robots = 'index, follow',
+  jsonLd,
+} = Astro.props;
+
+const canonique = urlAbsolue(chemin);
+const imageAbsolue = image.startsWith('http') ? image : urlAbsolue(image);
+const titreComplet = titre === site.nom || titre.startsWith(site.nom) ? titre : `${titre} · ${site.nom}`;
+---
+
+<title>{titreComplet}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonique} />
+<meta name="author" content={site.auteur.nom} />
+<meta name="robots" content={robots} />
+<meta property="og:type" content={type} />
+<meta property="og:locale" content={site.localeOg} />
+<meta property="og:site_name" content={site.nom} />
+<meta property="og:title" content={titreComplet} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonique} />
+<meta property="og:image" content={imageAbsolue} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={titreComplet} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageAbsolue} />
+{publie && <meta property="article:published_time" content={publie} />}
+<link rel="alternate" type="application/rss+xml" title={site.nom} href={urlAbsolue('/rss.xml')} />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=etoile" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=etoile" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="theme-color" content="#E60012" />
+{
+  jsonLd && (
+    <script type="application/ld+json" set:html={jsonSur(jsonLd)} />
+  )
+}

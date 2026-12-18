@@ -1,0 +1,65 @@
+---
+import Icone from './Icone.astro';
+import type { Article } from '../lib/articles';
+import { formaterDate, formaterNote, lienArticle, minutesDeLecture } from '../lib/articles';
+
+interface Props {
+  article: Article;
+}
+
+const { article } = Astro.props;
+const { data } = article;
+const legendaire = typeof data.note === 'number' && data.note > 10;
+const haute = typeof data.note === 'number' && data.note >= 9 && !legendaire;
+---
+
+<section class="vedette" aria-labelledby="titre-vedette" data-vedette data-categories={data.categories.join('|')}>
+  <a class="vedette-lien relief" href={lienArticle(article.id)}>
+    <div class="carte-visuel">
+      <img
+        src={data.couverture}
+        alt={data.couvertureAlt}
+        width="1600"
+        height="1000"
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
+      {
+        typeof data.note === 'number' && (
+          <span
+            class="note-coin"
+            data-haute={haute ? 'true' : undefined}
+            data-legendaire={legendaire ? 'true' : undefined}
+          >
+            {legendaire ? '★ ' : ''}
+            {formaterNote(data.note)} / 10
+          </span>
+        )
+      }
+    </div>
+    <div class="vedette-corps">
+      <p class="sourcil">À la une</p>
+      <div class="badges">
+        {
+          data.categories.map((categorie) => (
+            <span class="pastille" data-categorie={categorie}>
+              {categorie}
+            </span>
+          ))
+        }
+      </div>
+      <h2 id="titre-vedette">{data.titre}</h2>
+      <p class="mention" style="margin:0">{data.resume}</p>
+      <p class="meta">
+        <time datetime={data.date.toISOString().slice(0, 10)}>{formaterDate(data.date)}</time>
+        <span>{minutesDeLecture(article.body)} min de lecture</span>
+        {data.plateformes.length > 0 && <span>{data.plateformes.join(' · ')}</span>}
+      </p>
+      <span class="bouton bouton-principal" style="align-self:flex-start">
+        {typeof data.note === 'number' ? 'Lire la critique' : 'Lire l’article'}
+        <Icone nom="fleche" />
+      </span>
+    </div>
+  </a>
+</section>

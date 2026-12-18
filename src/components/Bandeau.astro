@@ -1,0 +1,29 @@
+---
+import { site } from '../config/site';
+---
+
+{
+  site.annonce.actif && (
+    <div class="bandeau" data-annonce={site.annonce.texte}>
+      <div class="cadre bandeau-interieur">
+        <p style="margin:0">{site.annonce.texte}</p>
+        <button type="button" data-fermer-annonce aria-label="Fermer l’annonce">
+          ×
+        </button>
+      </div>
+    </div>
+  )
+}
+
+<script>
+  const bandeau = document.querySelector<HTMLElement>('[data-annonce]');
+  const fermer = document.querySelector<HTMLButtonElement>('[data-fermer-annonce]');
+  if (bandeau && fermer) {
+    const cle = `yan1up-annonce:${bandeau.dataset.annonce ?? ''}`;
+    if (localStorage.getItem(cle) === '1') bandeau.remove();
+    fermer.addEventListener('click', () => {
+      localStorage.setItem(cle, '1');
+      bandeau.remove();
+    });
+  }
+</script>

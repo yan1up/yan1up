@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  titre="Page introuvable"
+  description="Cette page n’existe pas, ou elle a changé d’adresse. Retourne à l’accueil de Yan1Up."
+  chemin="/404.html"
+  robots="noindex, follow"
+>
+  <div class="cadre" style="padding-block:3.5rem;display:grid;gap:0.8rem;justify-items:start">
+    <p class="sourcil">Erreur 404</p>
+    <h1 style="margin:0;font-size:clamp(2.2rem,5vw,3.4rem)">Cette vie-là est déjà perdue.</h1>
+    <p class="chapo">La page n’existe pas. Pas grave : il reste plein de parties à lancer.</p>
+    <a class="bouton bouton-principal" href="/">Retour à l’accueil</a>
+  </div>
+</Base>
