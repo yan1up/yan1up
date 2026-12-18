@@ -96,7 +96,7 @@ export const site = {
    * Tant qu’il est rempli, le vrai formulaire Beehiiv s’affiche sur l’accueil et sur /infolettre/.
    * Pour changer de fournisseur : vide ce champ et utilise infolettreAction ci-dessous.
    */
-  beehiivFormId: 'e5f15526-a867-4e1d-9531-ea11c9aca9a9',
+  beehiivFormId: 'd06fee1e-70b8-4350-a6a4-dd3df80cb0dc',
   /**
    * Autre fournisseur d’infolettre (Brevo, Buttondown…) : adresse https du formulaire,
    * utilisée seulement si beehiivFormId est vide. Si les deux sont vides, le site l’explique.
