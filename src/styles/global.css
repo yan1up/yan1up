@@ -1303,16 +1303,21 @@ html.dark .pastille[data-categorie="Indie"] {
   }
 }
 
-/* Formulaire Beehiiv : boîte blanche fixe pour rester lisible en mode clair et sombre. */
+/* Formulaire Beehiiv : conteneur compact, sans fond blanc pleine largeur.
+   L’iframe Beehiiv arrive avec une hauteur fixe de 350 px ; on la limite pour
+   couper l’espace vide sous le formulaire, sans rogner le titre ni le champ. */
 .beehiiv-boite {
-  background: #ffffff;
-  color: #111827;
-  border-radius: 12px;
-  padding: 12px;
+  background: transparent;
+  padding: 0;
+  border-radius: 8px;
+  max-width: 560px;
   overflow: hidden;
-  margin-top: 0.9rem;
-  border: 1px solid #e5e7eb;
+  margin-top: 0.6rem;
   color-scheme: light;
+}
+
+.beehiiv-boite > div {
+  margin: 0 !important;
 }
 
 .beehiiv-boite iframe {
@@ -1320,4 +1325,16 @@ html.dark .pastille[data-categorie="Indie"] {
   width: 100%;
   max-width: 100%;
   border: 0;
+  border-radius: 8px;
+  height: 240px !important;
+  margin: 0;
+}
+
+/* Section infolettre un peu plus serrée. */
+.infolettre {
+  padding: 0.75rem 0.9rem;
+}
+
+.infolettre .mention {
+  margin-top: 0.5rem;
 }
